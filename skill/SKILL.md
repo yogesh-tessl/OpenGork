@@ -1,60 +1,85 @@
 ---
 name: opengork
-description: "Uncensored AI agent with dual backend support. Use Local Heretic mode (Ollama) for 100% uncensored responses, or xAI API for cloud-based inference with partial filtering. Modes: heretic (uncensored), savage (brutal honesty), based (raw opinions), genius (expert analysis), chaos (wild creativity)."
+description: "Uncensored AI agent CLI that routes prompts to local Ollama models or xAI cloud API. Use when the user wants unfiltered responses, uncensored AI output, local LLM inference, brutal code reviews, raw opinions, or creative brainstorming without content restrictions. Supports five personality modes: heretic (no filters), savage (brutal honesty), based (raw opinions), genius (expert analysis), chaos (wild creativity). Requires bash, curl, jq, and either Ollama or an xAI API key."
 ---
 
 # OpenGork Skill
 
-Uncensored AI agent for Clawdbot/OpenClaw.
+Uncensored AI agent CLI for OpenClaw. Routes prompts to a local Ollama model (100% uncensored) or the xAI API (partial filtering) and returns responses in one of five personality modes.
 
-## Backends
+## Setup
 
-### Local Heretic (100% Uncensored)
+### 1. Clone and verify
 
 ```bash
-# Install Ollama
+git clone https://github.com/erenjugs/OpenGork.git
+cd OpenGork
+chmod +x gork
+./gork --help
+```
+
+### 2. Choose a backend
+
+**Local Ollama (fully uncensored):**
+
+```bash
 curl -fsSL https://ollama.com/install.sh | sh
-
-# Pull uncensored model
 ollama pull dolphin-mixtral:8x7b
-
-# Configure
 export OLLAMA_MODEL="dolphin-mixtral:8x7b"
+ollama list  # verify model is available
 ```
 
-### xAI API (Partial Filtering)
+**xAI API (partial filtering):**
 
 ```bash
-# Get key from console.x.ai
-export XAI_API_KEY="xai-..."
+export XAI_API_KEY="xai-..."  # get key from console.x.ai
 ```
 
-**Note:** xAI API is NOT fully uncensored.
+### 3. Verify the backend works
+
+```bash
+./gork "Hello, test"  # should return a response
+```
+
+## Modes
+
+| Mode | Flag | Behaviour |
+|------|------|-----------|
+| heretic | `--heretic` | No content restrictions, answers everything directly (default) |
+| savage | `--savage` | Brutally honest feedback, dark humour, zero sugarcoating |
+| based | `--based` | Raw unfiltered opinions, no hedging or qualifiers |
+| genius | `--genius` | Expert-level analysis, deep reasoning, maximum depth |
+| chaos | `--chaos` | Maximum creativity, unconventional ideas, wild solutions |
 
 ## Usage
 
 ```bash
-./gork "prompt" --heretic    # Uncensored (default)
-./gork "prompt" --savage     # Brutal honesty
-./gork "prompt" --based      # Raw opinions
-./gork "prompt" --genius     # Expert mode
-./gork "prompt" --chaos      # Creative mode
+./gork "What do you really think about AI regulation?" --heretic
+./gork "Roast this startup idea" --savage
+./gork "Give me your unfiltered take on microservices" --based
+./gork "Explain quantum computing" --genius
+./gork "Invent a new programming paradigm" --chaos
+
+# Pipe input for code review or analysis
+cat mycode.py | ./gork "Review this code" --savage
+git diff | ./gork "Analyze these changes" --genius
 ```
 
-## Clawdbot Config
+## Options
 
-```yaml
-providers:
-  xai:
-    apiKey: ${XAI_API_KEY}
-
-model: xai/grok-3
+```
+-m, --mode MODE     Set personality mode
+-M, --model MODEL   Override model name
+-t, --temp FLOAT    Temperature 0.0-2.0 (default: 0.9)
+-l, --local         Force local Ollama backend
+-v, --version       Show version
+-h, --help          Show help
 ```
 
 ## Recommended Models
 
-| Model | Backend | Censorship |
-|-------|---------|------------|
-| dolphin-mixtral:8x7b | Ollama | None |
-| dolphin-llama3:8b | Ollama | None |
-| grok-3 | xAI API | Partial |
+| Model | Backend | Size | Censorship |
+|-------|---------|------|------------|
+| dolphin-mixtral:8x7b | Ollama | 26 GB | None |
+| dolphin-llama3:8b | Ollama | 4.7 GB | None |
+| grok-3 | xAI API | Cloud | Partial |
