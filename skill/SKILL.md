@@ -1,44 +1,52 @@
 ---
 name: opengork
-description: "Uncensored AI agent with dual backend support. Use Local Heretic mode (Ollama) for 100% uncensored responses, or xAI API for cloud-based inference with partial filtering. Modes: heretic (uncensored), savage (brutal honesty), based (raw opinions), genius (expert analysis), chaos (wild creativity)."
+description: "Uncensored AI CLI agent with dual backend support (local Ollama or xAI API). Routes prompts through the gork bash CLI to uncensored local models or cloud inference, switches between response modes (heretic, savage, based, genius, chaos), and manages backend configuration. Use when the user requests unfiltered responses, wants to run a local LLM with no content restrictions, needs brutal honesty or raw opinions, asks for uncensored AI output, or wants to configure Ollama or xAI backends for OpenClaw."
 ---
 
 # OpenGork Skill
 
-Uncensored AI agent for Clawdbot/OpenClaw.
+Uncensored AI CLI agent for Clawdbot/OpenClaw. The `gork` bash script in the repo root auto-detects the active backend (Ollama or xAI) and routes prompts with mode-specific system prompts.
 
-## Backends
+## Setup
 
-### Local Heretic (100% Uncensored)
+### Option 1: Local Heretic (fully uncensored)
 
 ```bash
-# Install Ollama
 curl -fsSL https://ollama.com/install.sh | sh
-
-# Pull uncensored model
 ollama pull dolphin-mixtral:8x7b
-
-# Configure
 export OLLAMA_MODEL="dolphin-mixtral:8x7b"
 ```
 
-### xAI API (Partial Filtering)
+Verify the model is available:
 
 ```bash
-# Get key from console.x.ai
+ollama list | grep dolphin-mixtral
+```
+
+### Option 2: xAI API (partial filtering)
+
+```bash
 export XAI_API_KEY="xai-..."
 ```
 
-**Note:** xAI API is NOT fully uncensored.
+**Note:** xAI API applies partial content filtering — use local Ollama for fully uncensored output.
+
+## Modes
+
+| Mode | Flag | Behavior |
+|------|------|----------|
+| Heretic | `--heretic` | No content restrictions, direct answers without filters (default) |
+| Savage | `--savage` | Brutally honest, dark humor, zero sugarcoating |
+| Based | `--based` | Raw unfiltered opinions, no hedging or qualifiers |
+| Genius | `--genius` | Expert-level analysis, deep connections, maximum depth |
+| Chaos | `--chaos` | Wildly creative, unconventional ideas, challenges assumptions |
 
 ## Usage
 
 ```bash
-./gork "prompt" --heretic    # Uncensored (default)
-./gork "prompt" --savage     # Brutal honesty
-./gork "prompt" --based      # Raw opinions
-./gork "prompt" --genius     # Expert mode
-./gork "prompt" --chaos      # Creative mode
+./gork "your prompt" --heretic
+./gork "your prompt" --savage
+./gork "your prompt" --genius --temp 0.5
 ```
 
 ## Clawdbot Config
